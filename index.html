@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Who Wants to Be a Millionaire: Pitching & Negotiation</title>
+    <style>
+        /* === RESET & GOOGLE FONTS === */
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Montserrat', sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #0a192f 0%, #020c1b 100%);
+            color: #ffffff;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* === LAYOUT === */
+        #app {
+            display: flex;
+            width: 100%;
+            max-width: 1400px;
+            height: 100%;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        .main-game {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            position: relative;
+        }
+
+        .sidebar {
+            width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* === GLASSMORPHISM STYLES === */
+        .glass-panel {
+            background: rgba(10, 25, 47, 0.4);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6);
+        }
+
+        /* === LIFELINES === */
+        .lifelines {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+        }
+
+        .lifeline-btn {
+            background: linear-gradient(145deg, #112240, #0a192f);
+            border: 2px solid #ffd700;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            color: #ffd700;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.2);
+        }
+
+        .lifeline-btn:hover:not(:disabled) {
+            background: #ffd700;
+            color: #020c1b;
+            transform: scale(1.1);
+        }
+
+        .lifeline-btn:disabled {
+            border-color: #555;
+            color: #555;
+            cursor: not-allowed;
+            background: #111;
+            box-shadow: none;
+            text-decoration: line-through;
+        }
+
+        /* === MONEY LADDER === */
+        .money-ladder {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column-reverse; /* Bottom to top */
+            justify-content: space-between;
+            overflow-y: auto;
+        }
+
+        .money-step {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #ffd700;
+            transition: all 0.3s;
+        }
+
+        .money-step span:first-child { color: #8892b0; width: 30px;}
+        
+        .money-step.safe-net { color: #fff; }
+        .money-step.active {
+            background: #ffd700;
+            color: #020c1b;
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+        .money-step.active span:first-child { color: #020c1b; }
+        .money-step.safe-net.active { color: #020c1b; }
+
+        /* === QUESTION AREA === */
+        .question-box {
+            padding: 30px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            color: #e6f1ff;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .option-btn {
+            background: rgba(17, 34, 64, 0.8);
+            border: 2px solid rgba(255, 215, 0, 0.5);
+            border-radius: 50px;
+            padding: 20px 30px;
+            color: #e6f1ff;
+            font-size: 18px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn span.letter {
+            color: #ffd700;
+            font-weight: 700;
+            margin-right: 15px;
+            font-size: 20px;
+        }
+
+        .option-btn:hover {
+            background: rgba(255, 215, 0, 0.1);
+            border-color: #ffd700;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+        }
+
+        /* States */
+        .option-btn.selected {
+            background: #ff8c00;
+            border-color: #ff8c00;
+            color: #fff;
+        }
+        .option-btn.selected span.letter { color: #fff; }
+        
+        .option-btn.correct {
+            background: #28a745;
+            border-color: #28a745;
+            color: #fff;
+            animation: pulse 1s infinite;
+        }
+        .option-btn.correct span.letter { color: #fff; }
+
+        .option-btn.incorrect {
+            background: #dc3545;
+            border-color: #dc3545;
+            color: #fff;
+        }
+        .option-btn.incorrect span.letter { color: #fff; }
+
+        .option-btn.hidden {
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        /* === OVERLAYS & MODALS === */
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(2, 12, 27, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.5s;
+            backdrop-filter: blur(5px);
+        }
+
+        .overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal {
+            text-align: center;
+            padding: 50px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .modal h2 {
+            font-size: 36px;
+            color: #ffd700;
+            margin-bottom: 20px;
+        }
+
+        .modal p {
+            font-size: 20px;
+            margin-bottom: 30px;
+        }
+
+        .modal .prize-won {
+            font-size: 48px;
+            font-weight: 700;
+            color: #28a745;
+            margin-bottom: 30px;
+        }
+
+        .btn-primary {
+            background: #ffd700;
+            color: #020c1b;
+            border: none;
+            padding: 15px 40px;
+            font-size: 20px;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(255, 215, 0, 0.4);
+        }
+
+        /* Poll specific styles */
+        .poll-container { display: flex; align-items: flex-end; justify-content: space-around; height: 150px; margin-bottom: 20px; border-bottom: 2px solid #555;}
+        .poll-bar-wrapper { display: flex; flex-direction: column; align-items: center; width: 40px;}
+        .poll-bar { width: 100%; background: #ffd700; border-radius: 5px 5px 0 0; transition: height 1s ease-out; height: 0%;}
+        .poll-label { margin-top: 10px; font-weight: bold; }
+        .poll-percent { font-size: 14px; margin-bottom: 5px;}
+
+        /* === RESPONSIVE (MOBILE) === */
+        @media (max-width: 992px) {
+            #app {
+                flex-direction: column;
+                padding: 10px;
+            }
+            .sidebar {
+                width: 100%;
+                flex-direction: row;
+                height: 120px;
+            }
+            .money-ladder {
+                flex-direction: row;
+                overflow-x: auto;
+                overflow-y: hidden;
+                align-items: center;
+                padding: 10px;
+            }
+            .money-step {
+                flex-direction: column;
+                align-items: center;
+                padding: 10px;
+                min-width: 80px;
+                font-size: 14px;
+            }
+            .money-step span:first-child { display: none; }
+            .lifelines {
+                flex-direction: column;
+                justify-content: center;
+                gap: 10px;
+                padding: 10px;
+            }
+            .lifeline-btn { width: 45px; height: 45px; font-size: 12px; }
+            .options-grid { grid-template-columns: 1fr; gap: 10px;}
+            .question-box { font-size: 18px; padding: 20px; margin-bottom: 15px;}
+            .option-btn { padding: 15px 20px; font-size: 16px; }
+            .main-game { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app">
+        <div class="main-game">
+            <div id="question-text" class="question-box glass-panel">
+                Loading question...
+            </div>
+
+            <div class="options-grid">
+                <div class="option-btn glass-panel" data-index="0" onclick="selectAnswer(this)">
+                    <span class="letter">A:</span> <span class="text">Option A</span>
+                </div>
+                <div class="option-btn glass-panel" data-index="1" onclick="selectAnswer(this)">
+                    <span class="letter">B:</span> <span class="text">Option B</span>
+                </div>
+                <div class="option-btn glass-panel" data-index="2" onclick="selectAnswer(this)">
+                    <span class="letter">C:</span> <span class="text">Option C</span>
+                </div>
+                <div class="option-btn glass-panel" data-index="3" onclick="selectAnswer(this)">
+                    <span class="letter">D:</span> <span class="text">Option D</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="lifelines glass-panel">
+                <button class="lifeline-btn" id="btn-5050" onclick="use5050()">50/50</button>
+                <button class="lifeline-btn" id="btn-phone" onclick="usePhone()">📞</button>
+                <button class="lifeline-btn" id="btn-audience" onclick="useAudience()">👥</button>
+            </div>
+            
+            <div class="money-ladder glass-panel" id="money-list">
+                </div>
+        </div>
+    </div>
+
+    <div id="game-over-overlay" class="overlay">
+        <div class="modal glass-panel">
+            <h2 id="end-title">Game Over</h2>
+            <p id="end-message">Thank you for playing!</p>
+            <div class="prize-won" id="end-prize">$0</div>
+            <button class="btn-primary" onclick="initGame()">Play Again</button>
+        </div>
+    </div>
+
+    <div id="lifeline-overlay" class="overlay">
+        <div class="modal glass-panel" id="lifeline-content">
+            </div>
+    </div>
+
+    <script>
+        /* === QUESTION DATABASE (B2 Level: Pitching & Negotiation) === */
+        const masterDatabase = [
+            { q: "What is a 'value proposition' in a pitch?", c: "A clear statement of the tangible results a customer gets", i1: "A polite greeting at the beginning", i2: "A legally binding discount contract", i3: "A detailed breakdown of manufacturing costs" },
+            { q: "If a negotiation reaches a 'stalemate', what has happened?", c: "No further progress or agreement can be made", i1: "Both parties agree to all terms", i2: "The contract is signed immediately", i3: "One party successfully closes the deal" },
+            { q: "What does it mean to 'lowball' someone in a negotiation?", c: "To make an initial offer that is deliberately too low", i1: "To speak quietly to maintain confidentiality", i2: "To drop the physical contract on the floor", i3: "To agree to all of the buyer's demands" },
+            { q: "In negotiation, making a 'concession' means...", c: "Giving up something to reach a mutual agreement", i1: "Opening a food and drink stand at the meeting", i2: "Demanding more money from the client", i3: "Refusing to change your original offer" },
+            { q: "To 'close the deal' means to...", c: "Successfully complete the negotiation and finalize it", i1: "Shut the door to the conference room", i2: "End the meeting without reaching an agreement", i3: "Start the initial pitch presentation" },
+            { q: "What is your 'bottom line' in a negotiation?", c: "The absolute lowest amount or worst terms you will accept", i1: "The last sentence on the contract page", i2: "Your opening and most ambitious offer", i3: "A mutually beneficial agreement" },
+            { q: "If you have 'leverage' in a negotiation, you have...", c: "An advantage or power to influence the outcome", i1: "A physical tool to pry open doors", i2: "A fully signed and completed contract", i3: "A distinct disadvantage compared to the buyer" },
+            { q: "In business, what does the acronym BATNA stand for?", c: "Best Alternative To a Negotiated Agreement", i1: "Better Agreement Than Nothing At all", i2: "Buy At The Negotiated Amount", i3: "Business Approach To Navigate Arguments" },
+            { q: "A 'win-win' situation implies that...", c: "Both parties walk away with a beneficial outcome", i1: "Only the buyer achieves their goals", i2: "Only the seller maximizes their profit", i3: "Neither party gets what they originally wanted" },
+            { q: "'Overcoming objections' during a pitch refers to...", c: "Effectively addressing the client's doubts and concerns", i1: "Arguing aggressively with the client", i2: "Ignoring the client's questions entirely", i3: "Ending the pitch early because of a disagreement" },
+            { q: "When is a 'counter-offer' typically made?", c: "When you reject an initial offer and propose a new one", i1: "When you immediately accept the initial offer", i2: "When you walk away completely from the table", i3: "When you ask for more time to think" },
+            { q: "If a negotiator is driving a 'hard bargain', they are...", c: "Negotiating strictly and making very few concessions", i1: "Looking to buy a new commercial vehicle", i2: "Giving you everything you requested", i3: "Giving up easily during the first meeting" },
+            { q: "To 'sweeten the deal' means to...", c: "Add extra benefits to make an offer more attractive", i1: "Serve complimentary desserts during the meeting", i2: "Lower the overall price to zero", i3: "Sign the finalized contract immediately" },
+            { q: "What exactly is a 'pitch deck'?", c: "A presentation providing a quick overview of a business plan", i1: "A raised platform for public speaking", i2: "A specialized deck of playing cards for executives", i3: "A legally binding non-disclosure agreement" },
+            { q: "If a client is 'on the fence' after your pitch, they are...", c: "Undecided and hesitant about accepting the deal", i1: "Ready and eager to sign the contract", i2: "Completely uninterested in your product", i3: "Physically leaning on the office furniture" },
+            { q: "To 'read the room' during a presentation means to...", c: "Understand the mood, reactions, and body language of the audience", i1: "Read the informational posters on the walls", i2: "Speak loud enough for the back row to hear", i3: "Ignore the audience and focus on your notes" },
+            { q: "When someone asks for a 'ballpark figure', they want...", c: "A rough estimate or approximate number", i1: "The exact, calculated final price", i2: "The dimensions of a sports stadium", i3: "A completely random, exaggerated number" },
+            { q: "What does it mean to 'call someone's bluff'?", c: "To challenge someone to prove their claim or threat is real", i1: "To shout their name across the conference room", i2: "To quickly agree with their deceptive offer", i3: "To abruptly end the meeting without speaking" },
+            { q: "Building 'rapport' in business relationships refers to...", c: "Establishing a harmonious, trusting, and empathetic connection", i1: "Writing a formal financial report for the board", i2: "Filing a legal dispute against a competitor", i3: "Drafting a very strict, uncompromising contract" },
+            { q: "If you are 'pitching' a new software product, you are...", c: "Presenting its features and trying to sell it to clients", i1: "Throwing it away due to bugs and glitches", i2: "Purchasing it for your own company's use", i3: "Repairing its source code on the backend" },
+            { q: "What is a 'pain point' in the context of a sales pitch?", c: "A specific problem or challenge the prospective customer faces", i1: "A physical injury sustained during the meeting", i2: "The exact moment the negotiation fails", i3: "The highest price a customer will pay" },
+            { q: "To 'touch base' with a client means to...", c: "Briefly make contact to update them or check their status", i1: "Physically visit their headquarters", i2: "Play a quick game of baseball with them", i3: "Send them an invoice for services rendered" },
+            { q: "If a deal 'falls through', what has happened?", c: "It fails to be completed or finalized", i1: "It is successfully completed ahead of schedule", i2: "The paperwork physically falls on the floor", i3: "It is transferred to a different department" },
+            { q: "A 'mutually beneficial' agreement ensures that...", c: "Both sides gain something positive from the arrangement", i1: "Only one side achieves their strategic goals", i2: "The negotiations take a very long time", i3: "No money changes hands between the parties" },
+            { q: "When you 'walk away' from a negotiation, you...", c: "Abandon the deal because the terms are unacceptable", i1: "Take a short break to stretch your legs", i2: "Agree to the terms but leave the room to get a pen", i3: "Follow the client out of the building to keep talking" }
+        ];
+
+        /* === GAME CONSTANTS & STATE === */
+        const PRIZE_LADDER = [
+            "$100", "$200", "$300", "$500", "$1,000", 
+            "$2,000", "$4,000", "$8,000", "$16,000", "$32,000", 
+            "$64,000", "$125,000", "$250,000", "$500,000", "$1,000,000"
+        ];
+        const SAFE_NETS = [4, 9]; // Indexes for $1,000 and $32,000
+        const QUESTIONS_PER_GAME = 15;
+
+        let activePool = [];
+        let currentQuestionIndex = 0;
+        let currentQuestionData = null;
+        let guaranteedPrize = "$0";
+        let isWaiting = false;
+
+        /* === INITIALIZATION === */
+        function initGame() {
+            // Hide Overlays
+            document.getElementById('game-over-overlay').classList.remove('active');
+            
+            // Reset Lifelines
+            document.getElementById('btn-5050').disabled = false;
+            document.getElementById('btn-phone').disabled = false;
+            document.getElementById('btn-audience').disabled = false;
+
+            // Reset Variables
+            currentQuestionIndex = 0;
+            guaranteedPrize = "$0";
+            isWaiting = false;
+
+            // Create fresh pool of questions using Fisher-Yates
+            activePool = [...masterDatabase];
+            fisherYatesShuffle(activePool);
+
+            // Render Money Tree
+            renderMoneyTree();
+
+            // Load First Question
+            loadNextQuestion();
+        }
+
+        /* === UTILS === */
+        function fisherYatesShuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        /* === RENDER MONEY TREE === */
+        function renderMoneyTree() {
+            const listObj = document.getElementById('money-list');
+            listObj.innerHTML = '';
+            
+            // Loop backwards because visual tree is bottom-to-top
+            for (let i = 0; i < PRIZE_LADDER.length; i++) {
+                const stepDiv = document.createElement('div');
+                stepDiv.className = 'money-step';
+                if (SAFE_NETS.includes(i)) stepDiv.classList.add('safe-net');
+                
+                const numSpan = document.createElement('span');
+                numSpan.innerText = i + 1;
+                
+                const valSpan = document.createElement('span');
+                valSpan.innerText = PRIZE_LADDER[i];
+
+                stepDiv.appendChild(numSpan);
+                stepDiv.appendChild(valSpan);
+                
+                // Prepend to display $1,000,000 at the top
+                listObj.prepend(stepDiv);
+            }
+        }
+
+        function updateMoneyTreeUI() {
+            const steps = document.querySelectorAll('.money-step');
+            // DOM is reversed (index 0 is $1,000,000)
+            steps.forEach(step => step.classList.remove('active'));
+            
+            if(currentQuestionIndex < PRIZE_LADDER.length) {
+                const activeIndex = (PRIZE_LADDER.length - 1) - currentQuestionIndex;
+                steps[activeIndex].classList.add('active');
+            }
+        }
+
+        /* === LOAD QUESTION === */
+        function loadNextQuestion() {
+            if (currentQuestionIndex >= QUESTIONS_PER_GAME) {
+                endGame(true);
+                return;
+            }
+
+            isWaiting = false;
+            updateMoneyTreeUI();
+
+            // REMOVE from pool so it never repeats
+            const rawQ = activePool.pop(); 
+            
+            // Prepare options & shuffle them
+            const options = [
+                { text: rawQ.c, correct: true },
+                { text: rawQ.i1, correct: false },
+                { text: rawQ.i2, correct: false },
+                { text: rawQ.i3, correct: false }
+            ];
+            fisherYatesShuffle(options);
+
+            currentQuestionData = {
+                question: rawQ.q,
+                options: options
+            };
+
+            // Update UI
+            document.getElementById('question-text').innerText = currentQuestionData.question;
+            const optionBtns = document.querySelectorAll('.option-btn');
+            
+            const letters = ['A', 'B', 'C', 'D'];
+            optionBtns.forEach((btn, idx) => {
+                btn.className = 'option-btn glass-panel'; // Reset classes
+                btn.querySelector('.letter').innerText = letters[idx] + ':';
+                btn.querySelector('.text').innerText = currentQuestionData.options[idx].text;
+            });
+        }
+
+        /* === HANDLE ANSWER === */
+        function selectAnswer(btnElement) {
+            if (isWaiting) return;
+            isWaiting = true;
+
+            const selectedIndex = parseInt(btnElement.getAttribute('data-index'));
+            const isCorrect = currentQuestionData.options[selectedIndex].correct;
+
+            // Highlight selected
+            btnElement.classList.add('selected');
+
+            // Suspense timeout
+            setTimeout(() => {
+                btnElement.classList.remove('selected');
+
+                if (isCorrect) {
+                    btnElement.classList.add('correct');
+                    
+                    // Update Guaranteed Prize if Safe Net reached
+                    if (SAFE_NETS.includes(currentQuestionIndex)) {
+                        guaranteedPrize = PRIZE_LADDER[currentQuestionIndex];
+                    }
+
+                    setTimeout(() => {
+                        currentQuestionIndex++;
+                        loadNextQuestion();
+                    }, 1500);
+
+                } else {
+                    btnElement.classList.add('incorrect');
+                    
+                    // Show actual correct answer
+                    const allBtns = document.querySelectorAll('.option-btn');
+                    allBtns.forEach((b, idx) => {
+                        if(currentQuestionData.options[idx].correct) {
+                            b.classList.add('correct');
+                        }
+                    });
+
+                    setTimeout(() => {
+                        endGame(false);
+                    }, 2000);
+                }
+            }, 1500); // 1.5 seconds suspense
+        }
+
+        /* === END GAME === */
+        function endGame(wonMillion) {
+            const overlay = document.getElementById('game-over-overlay');
+            const title = document.getElementById('end-title');
+            const msg = document.getElementById('end-message');
+            const prizeObj = document.getElementById('end-prize');
+
+            if (wonMillion) {
+                title.innerText = "Congratulations!";
+                title.style.color = "#28a745";
+                msg.innerText = "You are a Pitching & Negotiation Millionaire!";
+                prizeObj.innerText = PRIZE_LADDER[PRIZE_LADDER.length - 1];
+            } else {
+                title.innerText = "Game Over";
+                title.style.color = "#dc3545";
+                msg.innerText = "You missed that one. But you walk away with:";
+                prizeObj.innerText = guaranteedPrize;
+            }
+
+            overlay.classList.add('active');
+        }
+
+        /* === LIFELINES === */
+        function showLifelineModal(contentHTML) {
+            const overlay = document.getElementById('lifeline-overlay');
+            const content = document.getElementById('lifeline-content');
+            content.innerHTML = contentHTML + `<br><button class="btn-primary" onclick="closeLifelineModal()" style="margin-top:20px; font-size:16px; padding:10px 20px;">Close</button>`;
+            overlay.classList.add('active');
+        }
+
+        function closeLifelineModal() {
+            document.getElementById('lifeline-overlay').classList.remove('active');
+        }
+
+        function use5050() {
+            if (isWaiting || document.getElementById('btn-5050').disabled) return;
+            document.getElementById('btn-5050').disabled = true;
+
+            const buttons = document.querySelectorAll('.option-btn');
+            let incorrectIndexes = [];
+            
+            currentQuestionData.options.forEach((opt, idx) => {
+                if (!opt.correct) incorrectIndexes.push(idx);
+            });
+
+            // Shuffle incorrect indexes and pick 2 to hide
+            fisherYatesShuffle(incorrectIndexes);
+            buttons[incorrectIndexes[0]].classList.add('hidden');
+            buttons[incorrectIndexes[1]].classList.add('hidden');
+        }
+
+        function usePhone() {
+            if (isWaiting || document.getElementById('btn-phone').disabled) return;
+            document.getElementById('btn-phone').disabled = true;
+
+            // Find correct answer letter
+            const letters = ['A', 'B', 'C', 'D'];
+            let correctLetter = '';
+            currentQuestionData.options.forEach((opt, idx) => {
+                if(opt.correct) correctLetter = letters[idx];
+            });
+
+            // Make it sound natural and slightly uncertain (B2 level phrasing)
+            const phrases = [
+                `Hi there! I'm pretty sure the answer is <strong>${correctLetter}</strong>. Best of luck!`,
+                `I remember studying this in my business course... It's got to be <strong>${correctLetter}</strong>.`,
+                `That's a tricky one, but I would go with <strong>${correctLetter}</strong> if I were you.`
+            ];
+            const phrase = phrases[Math.floor(Math.random() * phrases.length)];
+
+            showLifelineModal(`<h2>📞 Phone a Friend</h2><p>"${phrase}"</p>`);
+        }
+
+        function useAudience() {
+            if (isWaiting || document.getElementById('btn-audience').disabled) return;
+            document.getElementById('btn-audience').disabled = true;
+
+            const letters = ['A', 'B', 'C', 'D'];
+            let correctIdx = 0;
+            currentQuestionData.options.forEach((opt, idx) => {
+                if(opt.correct) correctIdx = idx;
+            });
+
+            // Generate fake stats (Correct answer gets majority most of the time)
+            let stats = [0,0,0,0];
+            let remaining = 100;
+            
+            // Give correct answer between 45% and 75%
+            stats[correctIdx] = Math.floor(Math.random() * 30) + 45;
+            remaining -= stats[correctIdx];
+
+            // Distribute rest
+            for(let i=0; i<4; i++) {
+                if(i !== correctIdx) {
+                    if (i === 3 || (i === 2 && correctIdx === 3)) {
+                        stats[i] = remaining; // Last one gets the rest
+                    } else {
+                        let chunk = Math.floor(Math.random() * remaining);
+                        stats[i] = chunk;
+                        remaining -= chunk;
+                    }
+                }
+            }
+
+            // Build Poll HTML
+            let pollHtml = `<h2>👥 Ask the Audience</h2><div class="poll-container">`;
+            for(let i=0; i<4; i++) {
+                pollHtml += `
+                    <div class="poll-bar-wrapper">
+                        <div class="poll-percent">${stats[i]}%</div>
+                        <div class="poll-bar" style="height: ${stats[i]}%;"></div>
+                        <div class="poll-label">${letters[i]}</div>
+                    </div>
+                `;
+            }
+            pollHtml += `</div>`;
+
+            showLifelineModal(pollHtml);
+            
+            // Trigger animation slightly after render
+            setTimeout(() => {
+                const bars = document.querySelectorAll('.poll-bar');
+                bars.forEach((bar, idx) => {
+                    bar.style.height = stats[idx] + '%';
+                });
+            }, 100);
+        }
+
+        // Start game on load
+        window.onload = initGame;
+
+    </script>
+</body>
+</html>
